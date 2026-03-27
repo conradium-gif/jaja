@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jaja</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Courier+Prime:wght@400&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --black: #080808;
+      --warm: #d4956a;
+      --cool: #7aabcc;
+      --text: rgba(220, 210, 195, 0.82);
+      --text-dim: rgba(180, 170, 155, 0.38);
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      background: var(--black);
+      overflow: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    #cursor {
+      position: fixed;
+      width: 6px; height: 6px;
+      background: rgba(212, 149, 106, 0.6);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 1000;
+      transform: translate(-50%, -50%);
+      transition: opacity 0.4s ease;
+      mix-blend-mode: screen;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+    }
+
+    /* Grain */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.5;
+    }
+
+    .stage {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      pointer-events: none;
+    }
+
+    /* NAME */
+    .name {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      font-size: clamp(52px, 8vw, 96px);
+      letter-spacing: 0.22em;
+      color: var(--text);
+      text-transform: uppercase;
+      opacity: 0;
+      animation: nameReveal 3s ease forwards;
+      animation-delay: 1.8s;
+      position: relative;
+    }
+
+    /* Soft underline */
+    .name::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(212,149,106,0.4), transparent);
+      animation: lineGrow 2s ease forwards;
+      animation-delay: 3.2s;
+    }
+
+    @keyframes lineGrow {
+      to { width: 100%; }
+    }
+
+    .tagline {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-weight: 300;
+      font-size: clamp(13px, 1.8vw, 18px);
+      letter-spacing: 0.18em;
+      color: var(--text-dim);
+      margin-top: 28px;
+      opacity: 0;
+      animation: fadeUp 2s ease forwards;
+      animation-delay: 3.0s;
+    }
+
+    .notify {
+      margin-top: 52px;
+      opacity: 0;
+      animation: fadeUp 1.5s ease forwards;
+      animation-delay: 4.2s;
+      pointer-events: all;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .notify-label {
+      font-family: 'Courier Prime', monospace;
+      font-size: 10px;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .notify-form {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      border-bottom: 1px solid rgba(212, 149, 106, 0.25);
+      padding-bottom: 8px;
+    }
+
+    .notify-input {
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 15px;
+      font-weight: 300;
+      letter-spacing: 0.1em;
+      color: var(--text);
+      width: 200px;
+      text-align: center;
+      caret-color: rgba(212, 149, 106, 0.7);
+    }
+
+    .notify-input::placeholder {
+      color: rgba(180, 170, 155, 0.22);
+      letter-spacing: 0.15em;
+    }
+
+    .notify-btn {
+      background: transparent;
+      border: none;
+      outline: none;
+      cursor: none;
+      font-family: 'Courier Prime', monospace;
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: rgba(212, 149, 106, 0.45);
+      padding: 0 0 0 16px;
+      transition: color 0.3s ease;
+    }
+
+    .notify-btn:hover {
+      color: rgba(212, 149, 106, 0.9);
+    }
+
+    .notify-thanks {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 14px;
+      letter-spacing: 0.12em;
+      color: rgba(212, 149, 106, 0.55);
+      display: none;
+      animation: fadeUp 1s ease forwards;
+    }
+
+    /* Footer */
+    .footer {
+      position: fixed;
+      bottom: 32px;
+      left: 0; right: 0;
+      display: flex;
+      justify-content: center;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0;
+      animation: fadeUp 1.5s ease forwards;
+      animation-delay: 5s;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+    }
+
+    .cc-studio {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .cc-mark {
+      opacity: 0.35;
+      flex-shrink: 0;
+    }
+
+    .lemni-path {
+      stroke: rgba(212, 149, 106, 0.5);
+    }
+
+    .cc-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .cc-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(212, 149, 106, 0.3);
+      line-height: 1;
+    }
+
+    .cc-sub {
+      font-family: 'Courier Prime', monospace;
+      font-size: 8px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: rgba(180, 170, 155, 0.18);
+      line-height: 1;
+    }
+
+    @keyframes nameReveal {
+      0% { opacity: 0; letter-spacing: 0.5em; filter: blur(8px); }
+      60% { filter: blur(0); }
+      100% { opacity: 1; letter-spacing: 0.22em; filter: blur(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="cursor"></div>
+  <canvas id="c"></canvas>
+
+  <div class="stage">
+    <div class="name">Jaja</div>
+    <div class="tagline">always here</div>
+
+    <div class="notify" id="notify-block">
+      <div class="notify-label">Be the first to know</div>
+      <div class="notify-form">
+        <input class="notify-input" id="notify-email" type="email" placeholder="your@email.com" />
+        <button class="notify-btn" id="notify-btn" onclick="handleNotify()">→</button>
+      </div>
+      <div class="notify-thanks" id="notify-thanks">you'll be found when it's time</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-inner">
+      <div class="cc-studio">
+        <svg class="cc-mark" width="28" height="16" viewBox="0 0 28 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Lemniscate / infinity path -->
+          <path class="lemni-path" d="M14,8 C14,8 11,2 7,2 C3,2 1,5 1,8 C1,11 3,14 7,14 C11,14 14,8 14,8 C14,8 17,2 21,2 C25,2 27,5 27,8 C27,11 25,14 21,14 C17,14 14,8 14,8 Z" stroke-width="0.9" fill="none"/>
+          <!-- Animated dot travelling the path -->
+          <circle class="lemni-dot" r="1.4" fill="rgba(212,149,106,0.9)">
+            <animateMotion dur="4s" repeatCount="indefinite" rotate="auto">
+              <mpath href="#lemni"/>
+            </animateMotion>
+          </circle>
+          <path id="lemni" d="M14,8 C14,8 11,2 7,2 C3,2 1,5 1,8 C1,11 3,14 7,14 C11,14 14,8 14,8 C14,8 17,2 21,2 C25,2 27,5 27,8 C27,11 25,14 21,14 C17,14 14,8 14,8 Z" fill="none" visibility="hidden"/>
+        </svg>
+        <div class="cc-text">
+          <span class="cc-name">A Con &amp; Claude</span>
+          <span class="cc-sub">Design Studio</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Cursor ---
+    const cur = document.getElementById('cursor');
+    let mx = window.innerWidth / 2, my = window.innerHeight / 2;
+    window.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cur.style.left = mx + 'px';
+      cur.style.top = my + 'px';
+    });
+
+    // --- Notify ---
+    function handleNotify() {
+      const email = document.getElementById('notify-email').value.trim();
+      if (!email || !email.includes('@')) {
+        document.getElementById('notify-email').focus();
+        return;
+      }
+      document.querySelector('.notify-form').style.display = 'none';
+      document.querySelector('.notify-label').style.display = 'none';
+      const thanks = document.getElementById('notify-thanks');
+      thanks.style.display = 'block';
+    }
+
+    document.getElementById('notify-email').addEventListener('keydown', e => {
+      if (e.key === 'Enter') handleNotify();
+    });
+
+    // --- Canvas: Breathing Orb ---
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+
+    let W, H, cx, cy;
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+      cx = W / 2; cy = H / 2;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // Mouse influence
+    let targetX = 0, targetY = 0, influenceX = 0, influenceY = 0;
+    window.addEventListener('mousemove', e => {
+      targetX = (e.clientX - cx) * 0.04;
+      targetY = (e.clientY - cy) * 0.04;
+    });
+
+    // Orb state
+    let t = 0;
+    const WARM = { r: 212, g: 149, b: 106 };
+    const COOL = { r: 122, g: 171, b: 204 };
+
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function easeInOut(t) { return t < 0.5 ? 2*t*t : -1+(4-2*t)*t; }
+
+    // Particles floating around orb
+    const particles = Array.from({ length: 38 }, () => ({
+      angle: Math.random() * Math.PI * 2,
+      radius: 90 + Math.random() * 120,
+      speed: (Math.random() - 0.5) * 0.003,
+      size: 0.5 + Math.random() * 1.2,
+      opacity: 0.05 + Math.random() * 0.18,
+      drift: Math.random() * 1000,
+    }));
+
+    let frameCount = 0;
+    const REVEAL_FRAMES = 120; // ~2s at 60fps
+
+    function draw() {
+      requestAnimationFrame(draw);
+      t += 0.005;
+      frameCount++;
+
+      // Smooth mouse influence
+      influenceX += (targetX - influenceX) * 0.03;
+      influenceY += (targetY - influenceY) * 0.03;
+
+      const ox = cx + influenceX;
+      const oy = cy + influenceY;
+
+      // Clear
+      ctx.fillStyle = '#080808';
+      ctx.fillRect(0, 0, W, H);
+
+      // Reveal progress
+      const revealProgress = Math.min(1, frameCount / REVEAL_FRAMES);
+      const revealEased = easeInOut(revealProgress);
+
+      // Breathing
+      const breathe = Math.sin(t * 0.7) * 0.5 + 0.5; // 0-1 slow cycle
+      const breathe2 = Math.sin(t * 1.1 + 1.2) * 0.5 + 0.5;
+
+      // Color blend warm ↔ cool with breathing
+      const blend = breathe * 0.6 + Math.sin(t * 0.3) * 0.2 + 0.3;
+      const orbR = lerp(WARM.r, COOL.r, blend);
+      const orbG = lerp(WARM.g, COOL.g, blend);
+      const orbB = lerp(WARM.b, COOL.b, blend);
+
+      // Orb size
+      const baseSize = Math.min(W, H) * 0.18;
+      const orbSize = baseSize * (0.88 + breathe * 0.12) * revealEased;
+
+      // --- Outer glow layers ---
+      for (let i = 4; i >= 1; i--) {
+        const glowR = orbSize * (1.8 + i * 1.2);
+        const alpha = (0.018 + breathe * 0.012) * (5 - i) / 4 * revealEased;
+        const grd = ctx.createRadialGradient(ox, oy, 0, ox, oy, glowR);
+        grd.addColorStop(0, `rgba(${Math.round(orbR)},${Math.round(orbG)},${Math.round(orbB)},${alpha})`);
+        grd.addColorStop(1, 'rgba(8,8,8,0)');
+        ctx.fillStyle = grd;
+        ctx.beginPath();
+        ctx.arc(ox, oy, glowR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // --- Mid glow ---
+      const midGlow = ctx.createRadialGradient(ox, oy, 0, ox, oy, orbSize * 2.2);
+      midGlow.addColorStop(0, `rgba(${Math.round(orbR)},${Math.round(orbG)},${Math.round(orbB)},${(0.08 + breathe * 0.04) * revealEased})`);
+      midGlow.addColorStop(0.5, `rgba(${Math.round(orbR)},${Math.round(orbG)},${Math.round(orbB)},${0.02 * revealEased})`);
+      midGlow.addColorStop(1, 'rgba(8,8,8,0)');
+      ctx.fillStyle = midGlow;
+      ctx.beginPath();
+      ctx.arc(ox, oy, orbSize * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // --- Core orb ---
+      const coreGrad = ctx.createRadialGradient(ox, oy, 0, ox, oy, orbSize);
+      const coreAlpha = (0.55 + breathe2 * 0.12) * revealEased;
+      coreGrad.addColorStop(0, `rgba(255,240,220,${coreAlpha})`);
+      coreGrad.addColorStop(0.3, `rgba(${Math.round(orbR)},${Math.round(orbG)},${Math.round(orbB)},${coreAlpha * 0.8})`);
+      coreGrad.addColorStop(0.75, `rgba(${Math.round(orbR * 0.5)},${Math.round(orbG * 0.5)},${Math.round(orbB * 0.6)},${coreAlpha * 0.25})`);
+      coreGrad.addColorStop(1, 'rgba(8,8,8,0)');
+      ctx.fillStyle = coreGrad;
+      ctx.beginPath();
+      ctx.arc(ox, oy, orbSize, 0, Math.PI * 2);
+      ctx.fill();
+
+      // --- Floating particles ---
+      particles.forEach(p => {
+        p.angle += p.speed;
+        const px = ox + Math.cos(p.angle + Math.sin(t * 0.3 + p.drift) * 0.4) * p.radius;
+        const py = oy + Math.sin(p.angle + Math.cos(t * 0.2 + p.drift) * 0.4) * p.radius * 0.7;
+        const palpha = p.opacity * (0.5 + breathe * 0.5) * revealEased;
+        ctx.beginPath();
+        ctx.arc(px, py, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${Math.round(orbR)},${Math.round(orbG)},${Math.round(orbB)},${palpha})`;
+        ctx.fill();
+      });
+
+      // --- Cursor proximity reaction ---
+      const dx = mx - ox, dy = my - oy;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      const proximity = Math.max(0, 1 - dist / (orbSize * 4));
+      if (proximity > 0) {
+        const reactionGrad = ctx.createRadialGradient(mx, my, 0, mx, my, orbSize * 1.5 * proximity);
+        reactionGrad.addColorStop(0, `rgba(${Math.round(orbR)},${Math.round(orbG)},${Math.round(orbB)},${proximity * 0.06})`);
+        reactionGrad.addColorStop(1, 'rgba(8,8,8,0)');
+        ctx.fillStyle = reactionGrad;
+        ctx.beginPath();
+        ctx.arc(mx, my, orbSize * 1.5 * proximity, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    draw();
+  </script>
+</body>
+</html>
